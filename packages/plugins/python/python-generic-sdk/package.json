@@ -1,6 +1,6 @@
 {
   "name": "@graphql-codegen/python-generic-sdk",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "GraphQL Code Generator plugin that emits a Python SDK (get_sdk(requester) with one method per operation), modeled on the community typescript-generic-sdk plugin.",
   "repository": "git@github.com:dotansimha/graphql-code-generator-community.git",

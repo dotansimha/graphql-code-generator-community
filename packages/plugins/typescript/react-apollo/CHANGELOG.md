@@ -1,5 +1,14 @@
 # @graphql-codegen/typescript-react-apollo
 
+## 6.0.2
+
+### Patch Changes
+
+- [#1752](https://github.com/dotansimha/graphql-code-generator-community/pull/1752)
+  [`77b2900`](https://github.com/dotansimha/graphql-code-generator-community/commit/77b29008b375248f9d9523d348d651df0802e658)
+  Thanks [@eddeee888](https://github.com/eddeee888)! - The README now carries a deprecation note
+  pointing to `client-preset` and Apollo Client's own hooks.
+
 ## 6.0.1
 
 ### Patch Changes
