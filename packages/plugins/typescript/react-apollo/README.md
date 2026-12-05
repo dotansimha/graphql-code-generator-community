@@ -8,4 +8,6 @@ GraphQL operations.
 > This plugin is deprecated. Use the
 > [`client-preset`](https://the-guild.dev/graphql/codegen/plugins/presets/preset-client) instead,
 > together with Apollo Client's own hooks (`useQuery`, `useMutation`, etc.) and the generated
-> `TypedDocumentNode` documents.
+> `TypedDocumentNode` documents. The
+> [React/Vue guide](https://the-guild.dev/graphql/codegen/docs/guides/react-vue) walks through the
+> Apollo Client setup.
