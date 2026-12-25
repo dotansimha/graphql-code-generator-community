@@ -11,7 +11,7 @@ export interface TypeGraphQLPluginConfig extends TypeScriptPluginConfig {
 
   /**
    * @name decorateTypes
-   * @description Specifies the objects that will have TypeGraphQL decorators prepended to them, by name. Non-matching types will still be output, but without decorators. If not set, all types will be decorated.
+   * @description Specifies the objects that will have TypeGraphQL decorators prepended to them, by name. Non-matching types will still be output, but without decorators. If not set, all types will be decorated. To use a union in a decorated type, list both the union and all of its member types.
    * @exampleMarkdown Decorate only type User
    * ```ts filename="codegen.ts"
    *  import type { CodegenConfig } from '@graphql-codegen/cli';

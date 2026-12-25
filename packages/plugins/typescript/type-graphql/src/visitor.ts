@@ -10,6 +10,7 @@ import {
   ObjectTypeDefinitionNode,
   TypeDefinitionNode,
   TypeNode,
+  UnionTypeDefinitionNode,
 } from 'graphql';
 import {
   TsVisitor,
@@ -166,7 +167,8 @@ export class TypeGraphQLVisitor<
       | InterfaceTypeDefinitionNode
       | FieldDefinitionNode
       | InputObjectTypeDefinitionNode
-      | InputValueDefinitionNode,
+      | InputValueDefinitionNode
+      | UnionTypeDefinitionNode,
   ): DecoratorOptions {
     const decoratorOptions: DecoratorOptions = {};
 
@@ -510,6 +512,36 @@ export class TypeGraphQLVisitor<
         node,
       )}' });\n`
     );
+  }
+
+  UnionTypeDefinition(node: UnionTypeDefinitionNode, key: number | string, parent: any): string {
+    if (!this.hasTypeDecorators(node.name as unknown as string)) {
+      return this.typescriptVisitor.UnionTypeDefinition(node, key, parent);
+    }
+
+    const originalNode = parent[key] as UnionTypeDefinitionNode;
+    const decoratorOptions = this.getDecoratorOptions(node);
+
+    const typeAlias = super.UnionTypeDefinition(node, key, parent);
+    if (!typeAlias) {
+      // The base visitor omits unions for `onlyOperationTypes` and `onlyEnums`
+      return typeAlias;
+    }
+
+    // Decorators need a runtime value, so declare a const that shares its name with the type alias
+    const name = this.convertName(node);
+    const unionOptions = formatDecoratorOptions({
+      name: `'${name}'`,
+      ...decoratorOptions,
+      types: `() => [${originalNode.types.map(t => this.convertName(t)).join(', ')}] as const`,
+    });
+    const unionConst = new DeclarationBlock(this._declarationBlockConfig)
+      .export()
+      .asKind('const')
+      .withName(name)
+      .withContent(`TypeGraphQL.createUnionType(${unionOptions})`);
+
+    return [typeAlias, unionConst.string].join('\n');
   }
 
   protected clearOptional(str: string): string {
