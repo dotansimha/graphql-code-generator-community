@@ -811,4 +811,115 @@ describe('type-graphql', () => {
          optionalId?: Maybe<Scalars['ID']>;
        };`);
   });
+
+  it('should generate a createUnionType value for union types', async () => {
+    const schema = buildSchema(/* GraphQL */ `
+      type ALevel {
+        subject: String!
+      }
+
+      type BTEC {
+        grade: String!
+      }
+
+      union Qualification = ALevel | BTEC
+
+      type Information {
+        qualifications: [Qualification!]!
+        best: Qualification
+        first: Qualification!
+      }
+    `);
+
+    const result = await plugin(schema, [], { namingConvention: 'keep' }, { outputFile: '' });
+
+    expect(result.content).toBeSimilarStringTo(`
+      export type Qualification = ALevel | BTEC;
+
+      export const Qualification = TypeGraphQL.createUnionType({ name: 'Qualification', types: () => [ALevel, BTEC] as const });
+    `);
+
+    expect(result.content).toBeSimilarStringTo(`
+      @TypeGraphQL.Field(type => [Qualification])
+      qualifications!: Array<Qualification>;
+
+      @TypeGraphQL.Field(type => Qualification, { nullable: true })
+      best?: Maybe<Qualification>;
+
+      @TypeGraphQL.Field(type => Qualification)
+      first!: FixDecorator<Qualification>;
+    `);
+  });
+
+  it('should use the converted names in createUnionType', async () => {
+    const schema = buildSchema(/* GraphQL */ `
+      type ALevel {
+        id: ID
+      }
+
+      type BTEC {
+        id: ID
+      }
+
+      union my_union = ALevel | BTEC
+    `);
+
+    const result = await plugin(
+      schema,
+      [],
+      { typesPrefix: 'I', typesSuffix: 'Model', futureProofUnions: true },
+      { outputFile: '' },
+    );
+
+    expect(result.content).toContain('export class IALevelModel ');
+    expect(result.content).toContain('export class IBtecModel ');
+    expect(result.content).toContain(
+      `export const IMy_UnionModel = TypeGraphQL.createUnionType({ name: 'IMy_UnionModel', types: () => [IALevelModel, IBtecModel] as const });`,
+    );
+  });
+
+  it('should put the union description in the createUnionType options', async () => {
+    const schema = buildSchema(/* GraphQL */ `
+      type ALevel {
+        id: ID
+      }
+
+      "A student's qualification"
+      union Qualification = ALevel
+    `);
+
+    const result = await plugin(schema, [], {}, { outputFile: '' });
+
+    expect(result.content).toBeSimilarStringTo(`
+      export type Qualification = ALevel;
+
+      export const Qualification = TypeGraphQL.createUnionType({ name: 'Qualification', description: 'A student\\'s qualification', types: () => [ALevel] as const });
+    `);
+  });
+
+  it('should only generate createUnionType for unions included in decorateTypes', async () => {
+    const schema = buildSchema(/* GraphQL */ `
+      type A {
+        id: ID
+      }
+
+      union RegularUnion = A
+
+      union DecoratedUnion = A
+    `);
+
+    const result = await plugin(
+      schema,
+      [],
+      { decorateTypes: ['A', 'DecoratedUnion'] },
+      { outputFile: '' },
+    );
+
+    expect(result.content).toContain('export type RegularUnion = A;');
+    expect(result.content).not.toContain('const RegularUnion');
+    expect(result.content).toContain('export type DecoratedUnion = A;');
+    expect(result.content).toContain(
+      `export const DecoratedUnion = TypeGraphQL.createUnionType({ name: 'DecoratedUnion', types: () => [A] as const });`,
+    );
+  });
 });
